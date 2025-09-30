@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend_phase2/Dockerfile
+    container_name: leadgen-api
+    ports:
+      - "5050:5050"
+    env_file:
+      - .env
+    restart: always
+
+  scraper:
+    build: 
+      context: ./phase_1
+      dockerfile: Dockerfile
+    container_name: scraper-api
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    restart: always
+
+  flaresolverr:
+    image: 21hsmw/flaresolverr:nodriver
+    container_name: flaresolverr
+    ports:
+      - "8191:8191"
+    restart: always
+
+  ai-news-api:
+    build:
+      context: ./backend_ai_news
+      dockerfile: Dockerfile
+    container_name: ai-news-api
+    ports:
+      - "5100:5100"
+    env_file:
+      - .env
+    restart: always
+
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --interval 30
+    restart: always
